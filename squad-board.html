@@ -134,12 +134,13 @@ function render(){
 /* picker */
 function openSheet(t,i){cur={t,i};$('#q').value='';$('#sheet').hidden=false;list();}
 function closeSheet(){$('#sheet').hidden=true;cur=null;}
+function hit(n,q){n=n.toLowerCase();return n.startsWith(q)||n.split(/\s+/).some(w=>w.startsWith(q));}
 function list(){
   const q=$('#q').value.trim().toLowerCase(), L=$('#list');
   const used=new Set([...slots.map(s=>s.c&&s.c.id),...bench.map(c=>c&&c.id)]);
   L.innerHTML='';
   if(!q){L.innerHTML='<p class="msg">Tap a letter or type one.</p>';return;}
-  const r=CARDS.filter(c=>c.name.toLowerCase().startsWith(q)&&!used.has(c.id)).slice(0,60);
+  const r=CARDS.filter(c=>hit(c.name,q)&&!used.has(c.id)).slice(0,60);
   if(!r.length){L.innerHTML='<p class="msg">No player found.</p>';return;}
   r.forEach(c=>{
     const b=document.createElement('button'); b.className='row';
@@ -153,7 +154,7 @@ function list(){
 }
 function put(c){if(cur.t==='s')slots[cur.i].c=c;else bench[cur.i]=c;render();}
 const lt=$('#letters');
-[...new Set(CARDS.map(c=>c.name[0].toUpperCase()))].sort().forEach(ch=>{
+[...new Set(CARDS.flatMap(c=>c.name.split(/\s+/).map(w=>w[0]&&w[0].toUpperCase()).filter(Boolean)))].sort().forEach(ch=>{
   const b=document.createElement('button'); b.textContent=ch;
   b.onclick=()=>{$('#q').value=ch;list();}; lt.appendChild(b);
 });
